@@ -1,61 +1,116 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 🛒 E-Commerce API: Laravel 12 Backend
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A REST API for a full e-commerce platform, built with **Laravel 12**, **Sanctum** and **MySQL**.
+It is the backend for the Next.js storefront and admin panel in
+[Ecommerce_NextJS_Laravel_12_frontend](https://github.com/NasirUddin93/Ecommerce_NextJS_Laravel_12_frontend).
 
-## About Laravel
+![PHP](https://img.shields.io/badge/PHP-8.2+-777BB4?logo=php&logoColor=white)
+![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-green)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## ✨ Features
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Catalog:** products with variants, sizes, brands, categories and multiple images
+- **Orders:** orders and order items, with soft delete, restore and force delete
+- **Pricing:** discounts, coupons and coupon-usage tracking
+- **Shipping:** shipping zones, shipping methods and per-order shipping
+- **Payments:** payments and a transaction log
+- **Engagement:** reviews, wishlists and notifications
+- **Inventory:** stock movement logs per product
+- **Admin auth:** token login with Laravel Sanctum, restricted to users with the `admin` role
+- **Data:** 25 migrations and a seeder for every module
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## 🧱 Tech stack
 
-## Learning Laravel
+| Layer | Tools |
+|---|---|
+| Framework | Laravel 12 (PHP 8.2+) |
+| Auth | Laravel Sanctum (API tokens) |
+| Database | MySQL / MariaDB, Eloquent ORM |
+| Tooling | Composer, Vite, Pint, PHPUnit |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## 🗂️ Data model
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+```
+Category ─┐                       ┌─ ProductImage
+Brand ────┼── Product ────────────┼─ ProductVariant ── Size
+          │      │                └─ Review, Wishlist, InventoryLog
+          │      ▼
+User ─────┴── Order ── OrderItem
+                │
+                ├─ OrderShipping ── ShippingMethod
+                ├─ Payment ── Transaction
+                └─ CouponUsage ── Coupon / Discount
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 🚀 Getting started
 
-## Laravel Sponsors
+**Requirements:** PHP 8.2+, Composer, MySQL 8 (or MariaDB).
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+git clone https://github.com/NasirUddin93/Ecommerce_NextJS_Laravel_12.git
+cd Ecommerce_NextJS_Laravel_12
 
-### Premium Partners
+composer install
+cp .env.example .env
+php artisan key:generate
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Create an empty database, then set `DB_DATABASE`, `DB_USERNAME` and `DB_PASSWORD` in `.env`. Then run:
 
-## Contributing
+```bash
+php artisan migrate
+php artisan db:seed --class=UserSeeder      # sample users
+php artisan db:seed --class=CategorySeeder  # run the other seeders in database/seeders the same way
+php artisan storage:link
+php artisan serve                           # http://127.0.0.1:8000
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### Create an admin user
 
-## Code of Conduct
+The admin panel only accepts users whose `role` is `admin`:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+php artisan tinker
+>>> App\Models\User::where('email', 'you@example.com')->update(['role' => 'admin']);
+```
 
-## Security Vulnerabilities
+## 📡 API overview
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+All endpoints are under `/api`.
 
-## License
+| Resource | Endpoints |
+|---|---|
+| Auth | `POST /admin/login` |
+| Products | `GET/POST /products`, `GET/PUT/DELETE /products/{id}`, `POST /products/restore/{id}`, `DELETE /products/force-delete/{id}` |
+| Variants | `GET/POST /product-variants`, `GET/PUT/DELETE /product-variants/{id}` |
+| Catalog | `/brands`, `/categories`, `/sizes` (list, create, show, update) |
+| Orders | `GET/POST /orders`, `GET/PUT/DELETE /orders/{id}`, restore and force delete, `/order-items` |
+| Commerce | `/discounts`, `/coupons`, `/coupon-usages`, `/payments`, `/transactions` |
+| Shipping | `/shippings`, `/shipping-methods`, `/order-shippings` |
+| Engagement | `/reviews`, `/wishlists`, `/notifications`, `/inventory-log` |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+See [`routes/api.php`](routes/api.php) for the full list.
+
+## 🗺️ Roadmap
+
+- [ ] Protect admin write endpoints with `auth:sanctum` and role middleware
+- [ ] Customer registration, login and checkout API
+- [ ] API Resources and FormRequest validation for all controllers
+- [ ] Feature tests for the main flows
+- [ ] OpenAPI / Postman collection
+- [ ] Docker (Laravel Sail) setup
+
+## 🤝 Contributing
+
+Issues and pull requests are welcome. If you find this project useful, please consider giving it a ⭐.
+
+## 📄 License
+
+Released under the [MIT License](LICENSE).
+
+## 👤 Author
+
+**Nasir Uddin**, Full Stack Software Engineer (Laravel and React)
+GitHub: [@NasirUddin93](https://github.com/NasirUddin93)
