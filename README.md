@@ -78,7 +78,7 @@ php artisan tinker
 
 ## 📡 API overview
 
-All endpoints are under `/api`.
+All endpoints are under `/api`. Catalog reads (`GET` products, categories, brands, sizes and product variants) are public. Everything else needs a Sanctum token from `/admin/login` and a user with the `admin` role.
 
 | Resource | Endpoints |
 |---|---|
@@ -95,7 +95,7 @@ See [`routes/api.php`](routes/api.php) for the full list.
 
 ## 🗺️ Roadmap
 
-- [ ] Protect admin write endpoints with `auth:sanctum` and role middleware
+- [x] Protect admin endpoints with `auth:sanctum` and an admin role middleware
 - [ ] Customer registration, login and checkout API
 - [ ] API Resources and FormRequest validation for all controllers
 - [ ] Feature tests for the main flows
