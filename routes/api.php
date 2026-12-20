@@ -22,7 +22,7 @@ use App\Http\Controllers\ShippingMethodController;
 use App\Http\Controllers\TransactionController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\admin\OrderController;
 
 
 
@@ -34,26 +34,33 @@ use App\Http\Controllers\Admin\OrderController;
 // Admin Authentication Login
 Route::post('/admin/login', [AuthController::class, 'authenticate']);
 
-Route::group(['middleware' => ['auth:sanctum']], function () {
+// Public catalog: read-only routes the storefront needs without logging in
+Route::get('/products', [ProductController::class, 'index']);
+Route::get('/products/{id}', [ProductController::class, 'show']);
+Route::get('/categories', [CategoryController::class, 'index']);
+Route::get('/categories/{id}', [CategoryController::class, 'show']);
+Route::get('/brands', [BrandController::class, 'index']);
+Route::get('/brands/{id}', [BrandController::class, 'show']);
+Route::get('/sizes', [SizeController::class, 'index']);
+Route::get('/sizes/{id}', [SizeController::class, 'show']);
+Route::get('/product-variants', [ProductVariantController::class, 'index']);
+Route::get('/product-variants/{id}', [ProductVariantController::class, 'show']);
+
+// Admin only: a Sanctum token from /admin/login AND role = admin
+Route::group(['middleware' => ['auth:sanctum', 'admin']], function () {
 
     Route::get('/users', [UserController::class, 'index']);
 
     // Admin Brand Routes
     Route::post('/brands', [BrandController::class, 'store']);
-    Route::get('/brands', [BrandController::class, 'index']);
-    Route::get('/brands/{id}', [BrandController::class, 'show']);
     Route::put('/brands/{id}', [BrandController::class, 'update']);
 
     // Admin Category Routes
     Route::post('/categories/', [CategoryController::class, 'store']);
-    Route::get('/categories', [CategoryController::class, 'index']);
-    Route::get('/categories/{id}', [CategoryController::class, 'show']);
     Route::put('/categories/{id}', [CategoryController::class, 'update']);
 
     // Admin Sizes Routes
     Route::post('/sizes/', [SizeController::class, 'store']);
-    Route::get('/sizes', [SizeController::class, 'index']);
-    Route::get('/sizes/{id}', [SizeController::class, 'show']);
     Route::put('/sizes/{id}', [SizeController::class, 'update']);
 
     // Admin Shipping Routes
@@ -64,8 +71,6 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
 
     // Admin Product Routes
     Route::prefix('products')->group(function () {
-        Route::get('/', [ProductController::class, 'index']);
-        Route::get('/{id}', [ProductController::class, 'show']);
         Route::post('/', [ProductController::class, 'store']);
         Route::put('/{id}', [ProductController::class, 'update']);
         Route::delete('/{id}', [ProductController::class, 'destroy']);
@@ -74,9 +79,7 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     });
     //Product variants
     // Route::prefix('admin')->group(function () {
-        Route::get('/product-variants', [ProductVariantController::class, 'index']);
         Route::post('/product-variants', [ProductVariantController::class, 'store']);
-        Route::get('/product-variants/{id}', [ProductVariantController::class, 'show']);
         Route::put('/product-variants/{id}', [ProductVariantController::class, 'update']);
         Route::delete('/product-variants/{id}', [ProductVariantController::class, 'destroy']);
     // });
@@ -102,7 +105,6 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         // order items
         Route::get('/order-items', [OrderItemController::class, 'index']);
         Route::post('/order-items', [OrderItemController::class, 'store']);
-        Route::get('order-items/trashed', [OrderItemController::class, 'trashed']);
         Route::get('order-items/trashed', [OrderItemController::class, 'trashed']);
         Route::post('order-items/{id}/restore', [OrderItemController::class, 'restore']);
         Route::delete('order-items/{id}/force-delete', [OrderItemController::class, 'forceDelete']);
